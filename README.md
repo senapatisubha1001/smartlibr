@@ -167,6 +167,71 @@ Static files are stored in the `static/` directory. For production, run:
 python manage.py collectstatic
 ```
 
+## PythonAnywhere Deployment
+
+This project is now configured for PythonAnywhere deployment (`STATIC_ROOT` + env-based production settings).
+
+### 1. Create web app and virtualenv
+
+In PythonAnywhere:
+- Go to **Web** tab -> **Add a new web app**
+- Choose **Manual configuration** (pick your Python version)
+
+In a PythonAnywhere Bash console:
+```bash
+cd ~
+git clone https://github.com/senapatisubha1001/SMARTLIB.git
+cd SMARTLIB
+mkvirtualenv --python=/usr/bin/python3.10 smartlib-venv
+workon smartlib-venv
+pip install -r requirements.txt
+```
+
+### 2. Configure WSGI file
+
+Open `/var/www/<your-username>_pythonanywhere_com_wsgi.py` and use:
+```python
+import os
+import sys
+
+project_home = "/home/<your-username>/SMARTLIB"
+if project_home not in sys.path:
+    sys.path.insert(0, project_home)
+
+os.environ["DJANGO_SETTINGS_MODULE"] = "library_system.settings"
+os.environ["SECRET_KEY"] = "change-to-a-long-random-secret-key"
+os.environ["DEBUG"] = "False"
+os.environ["ALLOWED_HOSTS"] = "<your-username>.pythonanywhere.com"
+os.environ["CSRF_TRUSTED_ORIGINS"] = "https://<your-username>.pythonanywhere.com"
+os.environ["SECURE_SSL_REDIRECT"] = "True"
+os.environ["SESSION_COOKIE_SECURE"] = "True"
+os.environ["CSRF_COOKIE_SECURE"] = "True"
+
+from django.core.wsgi import get_wsgi_application
+application = get_wsgi_application()
+```
+
+### 3. Run Django setup
+
+```bash
+cd ~/SMARTLIB
+workon smartlib-venv
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py collectstatic --noinput
+```
+
+### 4. Configure static/media mappings (Web tab)
+
+- URL: `/static/` -> Directory: `/home/<your-username>/SMARTLIB/staticfiles`
+- URL: `/media/` -> Directory: `/home/<your-username>/SMARTLIB/media`
+
+### 5. Reload and test
+
+- Click **Reload** in PythonAnywhere Web tab
+- Open: `https://<your-username>.pythonanywhere.com/`
+- Admin: `https://<your-username>.pythonanywhere.com/admin/`
+
 ## Testing
 
 Run the test suite:
