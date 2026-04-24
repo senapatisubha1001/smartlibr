@@ -4,347 +4,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}SmartLib - Library Management System{% endblock %}</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <meta name="description" content="SmartLib - Ultra-Premium Library Experience.">
+    <title>{% block title %}SmartLib{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="{% static 'css/premium.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/enhanced.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/tailwind-offline.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/premium-enhanced.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/main.css' %}" />
     <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <style>
-        body { background-color: #0a0a12; color: #e8e0f0; font-family: 'Inter', sans-serif; }
-        .accent-text-pink { text-shadow: 0 0 10px rgba(255, 45, 120, 0.9); }
-        .accent-text-cyan { text-shadow: 0 0 10px rgba(0, 255, 204, 0.9); }
-        .accent-border-pink { border: 1px solid rgba(255, 45, 120, 0.5); box-shadow: inset 0 0 18px rgba(255, 45, 120, 0.15); }
-        .accent-border-cyan { border: 1px solid rgba(0, 255, 204, 0.5); box-shadow: inset 0 0 18px rgba(0, 255, 204, 0.15); }
-        .scanline { background: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 100% 4px; pointer-events: none; }
-        .tech-grid { background-image: linear-gradient(rgba(0, 255, 204, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 204, 0.05) 1px, transparent 1px); background-size: 40px 40px; }
-        .bg-surface-container { background-color: rgba(20, 20, 34, 0.95); }
-        .bg-surface-container-low { background-color: rgba(18, 18, 30, 0.94); }
-        .bg-surface-container-high { background-color: rgba(24, 24, 44, 0.95); }
-        .text-on-background { color: #e8e0f0; }
-        .text-on-surface { color: #f8fafc; }
-        .text-on-surface-variant { color: #a098b0; }
-        .border-outline-variant { border-color: rgba(90, 80, 104, 0.35); }
-        input, select, textarea { background-color: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: #e8e0f0; }
-        input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 2px rgba(255,45,120,0.25); }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.6s ease-out; }
-        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); }
-        input.valid, select.valid, textarea.valid { border-color: rgba(0, 255, 204, 0.5); }
-        input.invalid, select.invalid, textarea.invalid { border-color: rgba(255, 68, 68, 0.5); }
-        /* Transitions are applied selectively on interactive elements only */
-        a, button, input, select, textarea, .premium-card, .btn-premium {
-            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        }
-    </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-background text-on-background font-body selection:bg-primary/30 min-h-screen overflow-x-hidden">
-<div class="flex min-h-screen">
-    <aside class="hidden lg:flex flex-col h-screen w-64 border-r border-[#00ffcc]/10 bg-[#0a0a12] py-8 fixed left-0 top-0 z-40">
-        <div class="px-6 mb-10">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-8 h-8 bg-primary rounded-sm flex items-center justify-center shadow-[0_0_14px_rgba(255,45,120,0.45)]">
-                    <span class="material-symbols-outlined text-on-primary text-xl">menu_book</span>
-                </div>
-                <h1 class="font-headline font-bold text-pink-500 text-xl tracking-tight">SmartLib</h1>
-            </div>
-            <p class="font-label text-xs uppercase tracking-widest text-secondary accent-text-cyan">Library Management</p>
-        </div>
-        <nav class="flex-1 px-4 space-y-2">
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all duration-200" href="{% url 'home' %}">
-                <span class="material-symbols-outlined">dashboard</span>
-                Dashboard
+<body>
+    <div class="mesh-bg"></div>
+
+    <!-- Floating Nav Pill -->
+    {% if not hide_nav %}
+    <nav class="nav-pill anim-slide-up">
+        <a href="{% url 'home' %}" class="nav-brand">
+            <span class="material-symbols-outlined" style="color:var(--primary); font-size:28px;">auto_awesome</span>
+            SmartLib
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'home' %}" class="nav-link">Catalog</a>
+            <a href="{% url 'qr_scan' %}" class="nav-link" title="Scan to Borrow">
+                <span class="material-symbols-outlined" style="font-size:24px; vertical-align:middle;">qr_code_scanner</span>
             </a>
             {% if user.is_authenticated %}
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all duration-200" href="{% url 'student_dashboard' %}">
-                <span class="material-symbols-outlined">person</span>
-                My Profile
-            </a>
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all duration-200" href="{% url 'issued_books' %}">
-                <span class="material-symbols-outlined">swap_horiz</span>
-                My Loans
-            </a>
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all duration-200" href="{% url 'request_history' %}">
-                <span class="material-symbols-outlined">history</span>
-                Request History
-            </a>
-            {% if user.is_staff %}
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all duration-200" href="{% url 'admin_dashboard' %}">
-                <span class="material-symbols-outlined">admin_panel_settings</span>
-                Admin Panel
-            </a>
-            {% endif %}
+                <a href="{% url 'student_dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'issued_books' %}" class="nav-link">Loans</a>
+                <a href="{% url 'profile' %}" class="nav-link">Profile</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link" style="color:var(--primary);">Admin</a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}" style="margin:0; margin-left:16px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-ultra btn-secondary" style="padding:8px 20px; font-size:13px;">Logout</button>
+                </form>
             {% else %}
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all duration-200" href="{% url 'signup' %}">
-                <span class="material-symbols-outlined">person_add</span>
-                Register
-            </a>
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all duration-200" href="{% url 'login' %}">
-                <span class="material-symbols-outlined">login</span>
-                User Login
-            </a>
-            <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#00ffcc] transition-all duration-200" href="{% url 'admin_login' %}">
-                <span class="material-symbols-outlined">admin_panel_settings</span>
-                Admin Login
-            </a>
+                <div style="width:1px; height:20px; background:rgba(0,0,0,0.1); margin:0 8px;"></div>
+                <a href="{% url 'login' %}" class="nav-link">Login</a>
+                <a href="{% url 'admin_login' %}" class="nav-link" style="font-size:12px; opacity:0.7;">Staff</a>
+                <a href="{% url 'signup' %}" class="btn-ultra btn-primary" style="padding:8px 20px; font-size:13px;">Get Started</a>
             {% endif %}
-        </nav>
-        <div class="px-4 mt-8">
-            <button onclick="startQRScanner()" class="w-full py-4 border border-[#00ffcc]/50 font-headline font-bold text-xs tracking-[0.2em] text-secondary bg-secondary/5 hover:bg-secondary/10 hover:shadow-[0_0_16px_rgba(0,255,204,0.28)] transition-all duration-300 flex items-center justify-center gap-2">
-                <span class="material-symbols-outlined">qr_code_scanner</span>
-                SCAN QR CODE
-            </button>
         </div>
-        {% if user.is_authenticated %}
-        <div class="mt-auto px-4 pt-8 border-t border-[#00ffcc]/10">
-            <div class="flex items-center gap-3 px-4 py-3 mb-4">
-                <div class="w-10 h-10 rounded-full border-2 border-secondary/30 p-0.5 bg-secondary/20 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-secondary">person</span>
-                </div>
-                <div>
-                    <p class="text-xs font-bold text-on-background">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="text-[10px] text-slate-500 uppercase">{{ user.roll_no }}</p>
-                </div>
+        <button id="mobile-menu-btn" style="background:none; border:none; display:none; cursor:pointer;" class="mobile-toggle">
+            <span class="material-symbols-outlined">segment</span>
+        </button>
+    </nav>
+    {% endif %}
+
+    <main style="max-width:1440px; margin:0 auto; padding:48px 24px; min-height:80vh;">
+        {% if messages %}
+        <div style="max-width:600px; margin:0 auto 32px;">
+            {% for message in messages %}
+            <div class="glass-card anim-slide-up" style="padding:16px 24px; display:flex; align-items:center; gap:12px; margin-bottom:12px; {% if message.tags == 'error' %}border-left:4px solid #DC2626;{% else %}border-left:4px solid #059669;{% endif %}">
+                <span class="material-symbols-outlined" style="{% if message.tags == 'error' %}color:#DC2626;{% else %}color:#059669;{% endif %}">info</span>
+                <p style="margin:0; font-weight:500;">{{ message }}</p>
             </div>
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="w-full flex items-center gap-3 px-4 py-2 font-label text-xs uppercase tracking-widest text-slate-400 hover:text-error transition-colors">
-                    <span class="material-symbols-outlined text-lg">logout</span>
-                    Logout
-                </button>
-            </form>
+            {% endfor %}
         </div>
         {% endif %}
-    </aside>
-    
-    <!-- Mobile Menu Overlay -->
-    <div id="mobile-menu" class="hidden fixed inset-0 z-50 lg:hidden">
-        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('mobile-menu').classList.add('hidden')"></div>
-        <div class="relative z-10 bg-[#0a0a12] h-full w-72 border-r border-[#00ffcc]/20 animate-slide-in-left">
-            <div class="flex justify-between items-center p-6 border-b border-[#00ffcc]/10">
-                <h2 class="font-headline font-bold text-xl text-primary">Menu</h2>
-                <button onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="text-slate-400 hover:text-error">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-            <nav class="p-4 space-y-2">
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all rounded-lg" href="{% url 'home' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">dashboard</span>
-                    Dashboard
-                </a>
-                {% if user.is_authenticated %}
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all rounded-lg" href="{% url 'student_dashboard' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">person</span>
-                    My Profile
-                </a>
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all rounded-lg" href="{% url 'issued_books' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">swap_horiz</span>
-                    My Loans
-                </a>
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all rounded-lg" href="{% url 'request_history' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">history</span>
-                    Request History
-                </a>
-                {% if user.is_staff %}
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all rounded-lg" href="{% url 'admin_dashboard' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">admin_panel_settings</span>
-                    Admin Panel
-                </a>
-                {% endif %}
-                <div class="pt-4 border-t border-[#00ffcc]/10">
-                    <div class="px-4 py-3 mb-2">
-                        <p class="text-sm font-bold text-on-background">{{ user.get_full_name|default:user.username }}</p>
-                        <p class="text-[10px] text-slate-500 uppercase">{{ user.roll_no }}</p>
-                    </div>
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:text-error transition-all rounded-lg">
-                            <span class="material-symbols-outlined">logout</span>
-                            Logout
-                        </button>
-                    </form>
-                </div>
-                {% else %}
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all rounded-lg" href="{% url 'signup' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">person_add</span>
-                    Register
-                </a>
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#ff2d78] transition-all rounded-lg" href="{% url 'login' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">login</span>
-                    User Login
-                </a>
-                <a class="flex items-center gap-3 px-4 py-3 font-label text-sm uppercase tracking-widest text-slate-400 hover:bg-white/5 hover:text-[#00ffcc] transition-all rounded-lg" href="{% url 'admin_login' %}" onclick="document.getElementById('mobile-menu').classList.add('hidden')">
-                    <span class="material-symbols-outlined">admin_panel_settings</span>
-                    Admin Login
-                </a>
-                {% endif %}
-            </nav>
-        </div>
-    </div>
-
-    <main class="flex-1 lg:ml-64 relative min-h-screen">
-        <!-- Animated Particle Background -->
-        <div class="particles" id="particles"></div>
-        <div class="fixed inset-0 tech-grid opacity-20 pointer-events-none"></div>
-        <div class="fixed inset-0 scanline opacity-10 pointer-events-none"></div>
-        <header class="fixed top-0 right-0 left-0 lg:left-64 z-50 h-16 bg-[#0a0a12]/90 backdrop-blur-md border-b border-[#ff2d78]/30 px-6 flex justify-between items-center shadow-[0_4px_20px_rgba(10,10,18,0.45)]">
-            <div class="flex items-center gap-4">
-                <button id="mobile-menu-btn" class="lg:hidden text-primary">
-                    <span class="material-symbols-outlined">menu</span>
-                </button>
-                <div class="flex items-center gap-2">
-                    <span class="font-headline font-bold text-2xl text-[#ff2d78] drop-shadow-[0_0_8px_rgba(255,45,120,0.8)] tracking-tight">SmartLib</span>
-                </div>
-            </div>
-            <div class="hidden md:flex items-center gap-8 font-headline font-bold text-sm tracking-tight">
-                <a class="text-slate-400 hover:text-[#00ffcc] transition-colors duration-300" href="{% url 'home' %}">Catalog</a>
-                {% if user.is_authenticated %}
-                <a class="text-slate-400 hover:text-[#00ffcc] transition-colors duration-300" href="{% url 'student_dashboard' %}">Dashboard</a>
-                <a class="text-slate-400 hover:text-[#00ffcc] transition-colors duration-300" href="{% url 'issued_books' %}">My Books</a>
-                {% if user.is_staff %}
-                <a class="text-slate-400 hover:text-[#00ffcc] transition-colors duration-300" href="{% url 'admin_dashboard' %}">Admin</a>
-                {% endif %}
-                {% else %}
-                <a class="text-slate-400 hover:text-[#00ffcc] transition-colors duration-300" href="{% url 'login' %}">User Login</a>
-                <a class="text-slate-400 hover:text-[#00ffcc] transition-colors duration-300" href="{% url 'admin_login' %}">Admin Login</a>
-                {% endif %}
-            </div>
-            <div class="flex items-center gap-4">
-                <form action="{% url 'search_books' %}" method="GET" class="relative hidden sm:block">
-                    <input name="q" type="text" placeholder="Search Archives..." class="bg-surface-container-low border border-outline-variant text-xs py-2 pl-10 pr-4 rounded-full w-48 focus:outline-none focus:border-secondary transition-all" />
-                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">search</span>
-                    <button type="submit" class="hidden">Search</button>
-                </form>
-                <button onclick="startQRScanner()" class="p-2 text-slate-400 hover:text-secondary transition-all active:scale-95" title="Scan QR Code">
-                    <span class="material-symbols-outlined">qr_code_scanner</span>
-                </button>
-                {% if user.is_authenticated %}
-                <button class="p-2 text-slate-400 hover:text-secondary transition-all active:scale-95 relative" title="Notifications">
-                    <span class="material-symbols-outlined">notifications</span>
-                    {% if unread_notifications > 0 or pending_requests_count > 0 %}
-                    <span class="absolute top-1 right-1 min-w-[16px] h-4 bg-primary rounded-full shadow-[0_0_5px_#ff2d78] flex items-center justify-center text-[9px] font-bold text-white">
-                        {% if user.is_staff %}{{ pending_requests_count }}{% else %}{{ unread_notifications }}{% endif %}
-                    </span>
-                    {% else %}
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-slate-600 rounded-full"></span>
-                    {% endif %}
-                </button>
-                <form method="post" action="{% url 'logout' %}" class="hidden sm:block">
-                    {% csrf_token %}
-                    <button type="submit" class="inline-flex items-center gap-2 rounded-full border border-error/30 bg-error/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-error hover:bg-error hover:text-white">
-                        <span class="material-symbols-outlined text-base">logout</span>
-                        Logout
-                    </button>
-                </form>
-                {% endif %}
-            </div>
-        </header>
-        <div class="pt-24 pb-12 px-6 max-w-7xl mx-auto">
-            {% if messages %}
-            <div class="django-messages mb-6 space-y-3">
-                {% for message in messages %}
-                <div class="django-message bg-surface-container-low border border-secondary/30 p-4 rounded-2xl flex items-start gap-3 animate-fade-in">
-                    <span class="material-symbols-outlined text-secondary">check_circle</span>
-                    <p class="text-sm text-on-background">{{ message }}</p>
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
-            {% block content %}{% endblock %}
-        </div>
+        
+        {% block content %}{% endblock %}
     </main>
-</div>
 
-<!-- QR Scanner Modal -->
-<div id="qr-scanner-modal" class="qr-scanner-overlay hidden">
-    <div class="qr-scanner-container">
-        <div class="flex justify-between items-center mb-4">
-            <h3 class="text-2xl font-headline font-bold text-on-background accent-text-cyan">Scan QR Code</h3>
-            <button onclick="stopQRScanner()" class="text-slate-400 hover:text-error transition-colors">
-                <span class="material-symbols-outlined">close</span>
-            </button>
-        </div>
-        <div id="qr-reader"></div>
-        <p class="text-sm text-on-surface-variant mt-4 text-center">Point your camera at a book QR code to scan</p>
-    </div>
-</div>
+    {% if not hide_nav %}
+    <footer style="text-align:center; padding:48px 24px; color:var(--text-muted); font-size:14px; margin-top:64px;">
+        <p>© 2026 SmartLib. Designed with ✨</p>
+    </footer>
+    {% endif %}
 
-<script src="{% static 'js/qr-scanner.js' %}"></script>
-<script>
-// Particle Background Animation
-document.addEventListener('DOMContentLoaded', function() {
-    const particlesContainer = document.getElementById('particles');
-    if (particlesContainer) {
-        const particleCount = 50;
-        for (let i = 0; i < particleCount; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.top = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 10 + 's';
-            particle.style.animationDuration = (10 + Math.random() * 20) + 's';
-            particle.style.opacity = 0.1 + Math.random() * 0.3;
-            particle.style.width = (2 + Math.random() * 4) + 'px';
-            particle.style.height = particle.style.width;
-            if (Math.random() > 0.5) {
-                particle.style.background = 'rgba(0, 255, 204, 0.3)';
-            }
-            particlesContainer.appendChild(particle);
-        }
-    }
-    
-    // Mobile Menu
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-
-    if (mobileMenuBtn && mobileMenu) {
-        mobileMenuBtn.addEventListener('click', function() {
-            mobileMenu.classList.toggle('hidden');
-            const icon = this.querySelector('.material-symbols-outlined');
-            if (mobileMenu.classList.contains('hidden')) {
-                icon.textContent = 'menu';
-            } else {
-                icon.textContent = 'close';
-            }
-        });
-    }
-    
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-    });
-    
-    // Auto-dismiss Django messages after 5 seconds - ONLY target message divs
-    const messageElements = document.querySelectorAll('.django-message.animate-fade-in');
-    messageElements.forEach((msg, index) => {
-        msg.dataset.handled = 'true'; // Mark as handled to prevent duplicate dismissal in premium.js
-        setTimeout(() => {
-            msg.style.opacity = '0';
-            msg.style.transform = 'translateY(-20px)';
-            msg.style.transition = 'all 0.3s ease';
-            setTimeout(() => {
-                if (msg.parentElement) {
-                    msg.remove();
-                }
-            }, 300);
-        }, 5000 + (index * 500));
-    });
-});
-</script>
-{% block extra_scripts %}{% endblock %}
+    <style>
+    @media (max-width: 1024px) { .mobile-toggle { display: block !important; } }
+    </style>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

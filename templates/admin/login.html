@@ -1,0 +1,75 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/login.css" %}">{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main" style="display: flex; align-items: center; justify-content: center; min-height: 70vh; padding: 0 !important;">
+    <div style="background: #fff; padding: 48px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); width: 100%; max-width: 440px; border-top: 8px solid #4F46E5;">
+        
+        <div style="text-align: center; margin-bottom: 32px;">
+            <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; background: #f0f0ff; border-radius: 20px; margin-bottom: 16px;">
+                <span style="font-size: 32px;">✨</span>
+            </div>
+            <h1 style="margin: 0; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 28px; color: #111827;">Admin Portal</h1>
+            <p style="margin: 8px 0 0; color: #6b7280; font-size: 15px;">SmartLib Management Console</p>
+        </div>
+
+        {% if form.errors and not form.non_field_errors %}
+        <p class="errornote">
+        {% if form.errors.items|length == 1 %}{% translate "Please correct the error below." %}{% else %} {% translate "Please correct the errors below." %}{% endif %}
+        </p>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+        <p class="errornote">
+            {{ error }}
+        </p>
+        {% endfor %}
+        {% endif %}
+
+        <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+            <div class="form-row" style="border: none; padding: 0; margin-bottom: 24px;">
+                <label for="id_username" style="display: block; font-weight: 600; font-size: 13px; color: #374151; margin-bottom: 8px; text-transform: uppercase;">Username</label>
+                <input type="text" name="username" autofocus required id="id_username" style="width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #e5e7eb; background: #f9fafb; font-size: 15px;">
+            </div>
+            <div class="form-row" style="border: none; padding: 0; margin-bottom: 32px;">
+                <label for="id_password" style="display: block; font-weight: 600; font-size: 13px; color: #374151; margin-bottom: 8px; text-transform: uppercase;">Password</label>
+                <input type="password" name="password" required id="id_password" style="width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #e5e7eb; background: #f9fafb; font-size: 15px;">
+                <input type="hidden" name="next" value="{{ next }}">
+            </div>
+            
+            <div class="submit-row" style="background: none; border: none; padding: 0; margin: 0;">
+                <input type="submit" value="{% translate 'Log in' %}" style="width: 100%; background: #4F46E5 !important; padding: 16px !important; border-radius: 12px !important; font-size: 16px !important; font-weight: 700 !important; cursor: pointer;">
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .errornote {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+    }
+    body {
+        background: radial-gradient(circle at 0% 0%, #FFB7B2 0%, transparent 50%),
+                    radial-gradient(circle at 100% 100%, #C7CEEA 0%, transparent 50%) !important;
+        background-color: #fafafa !important;
+        height: 100vh;
+    }
+    #header, #branding, #user-tools, .breadcrumbs {
+        display: none !important;
+    }
+</style>
+{% endblock %}

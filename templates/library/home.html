@@ -1,293 +1,107 @@
 {% extends 'library/base.html' %}
-{% block title %}Browse Collection - SmartLib{% endblock %}
+{% block title %}SmartLib - Discover your next read{% endblock %}
 {% block content %}
-<div class="space-y-8 animate-fade-in">
-    <!-- Hero Section -->
-    <section class="hero-section p-8 lg:p-12">
-        <div class="content">
-            <div class="grid gap-8 lg:grid-cols-12">
-                <div class="lg:col-span-8">
-                    <span class="badge badge-cyan mb-6">
-                        <span class="material-symbols-outlined text-sm mr-2">auto_awesome</span>
-                        Modern Library Interface
-                    </span>
-                    <h1 class="text-5xl lg:text-6xl font-headline font-black tracking-tight mb-4">
-                        <span class="text-gradient">Explore the collection</span><br />
-                        <span class="text-on-background">with modern efficiency.</span>
-                    </h1>
-                    <p class="text-on-surface-variant max-w-2xl leading-relaxed mb-8 text-lg">
-                        Browse, request, and manage books in a streamlined interface built for efficient library operations and modern user experience.
-                    </p>
-
-                    <!-- Search Bar -->
-                    <form action="{% url 'search_books' %}" method="GET" class="max-w-xl">
-                        <div class="flex gap-3">
-                            <div class="flex-1 relative">
-                                <input 
-                                    type="text" 
-                                    name="q" 
-                                    placeholder="Search by title, author, or ISBN..." 
-                                    class="input-premium w-full pl-12 pr-4"
-                                />
-                                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-xl">search</span>
-                            </div>
-                            <button type="submit" class="btn-premium px-6 py-3 bg-secondary/10 border border-secondary/40 text-secondary font-semibold uppercase tracking-[0.15em] rounded-2xl hover:bg-secondary hover:text-background transition-all flex items-center gap-2">
-                                <span class="material-symbols-outlined">search</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-                
-                <!-- Stats -->
-                <div class="lg:col-span-4 grid gap-4">
-                    <div class="stat-card">
-                        <div class="flex items-center justify-between mb-3">
-                            <p class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Live Queue</p>
-                            <span class="material-symbols-outlined text-secondary text-xl">pending_actions</span>
-                        </div>
-                        <div class="stat-value">{{ pending_requests }}</div>
-                        <p class="stat-label">Pending requests</p>
-                    </div>
-                    <div class="stat-card">
-                        <div class="flex items-center justify-between mb-3">
-                            <p class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Vault Health</p>
-                            <span class="material-symbols-outlined text-secondary text-xl">health_metrics</span>
-                        </div>
-                        <div class="stat-value">{{ capacity_percentage }}%</div>
-                        <p class="stat-label">Available capacity</p>
-                    </div>
-                </div>
+<div class="anim-slide-up" style="display:flex; flex-direction:column; gap:64px;">
+    
+    <!-- Ultra Premium Hero Section -->
+    <section style="text-align:center; max-width:800px; margin:48px auto 0;">
+        <span class="badge-ultra" style="margin-bottom:24px; color:var(--primary);">
+            <span class="material-symbols-outlined" style="font-size:16px; margin-right:6px;">auto_awesome</span> Smart Library
+        </span>
+        <h1 style="font-size:clamp(3.5rem, 6vw, 5rem); margin:0 0 24px;">Discover <span class="text-gradient">knowledge</span> without limits.</h1>
+        <p style="font-size:20px; color:var(--text-muted); margin:0 0 40px; line-height:1.6;">Browse the catalogue, request books digitally, and use your QR pass to read.</p>
+        
+        <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:40px;">
+            <div style="flex:1; max-width:500px; position:relative;">
+                <form action="{% url 'search_books' %}" method="GET">
+                    <input type="text" name="q" class="input-ultra" placeholder="Search by title, author..." style="padding:20px 24px 20px 64px; border-radius:999px; font-size:18px; box-shadow:0 8px 32px rgba(0,0,0,0.05);" />
+                    <span class="material-symbols-outlined" style="position:absolute; left:24px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:24px;">search</span>
+                </form>
             </div>
+            <a href="{% url 'qr_scan' %}" class="btn-ultra btn-primary" style="padding:0 40px; display:flex; align-items:center; gap:12px; font-size:18px; border-radius:999px;">
+                <span class="material-symbols-outlined" style="font-size:28px;">qr_code_scanner</span>
+                Scan QR
+            </a>
         </div>
     </section>
 
-    {% if user.is_authenticated and user.is_staff %}
-    <section class="hero-section p-8 lg:p-10">
-        <div class="content space-y-8">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary">admin_panel_settings</span>
-                        <p class="font-label text-[10px] uppercase tracking-[0.3em] text-secondary">Admin Dashboard</p>
-                    </div>
-                    <h2 class="text-4xl font-headline font-black text-on-background">Admin controls on the main page</h2>
-                    <p class="text-on-surface-variant max-w-2xl mt-3">Review live request activity and current loans without leaving the home screen.</p>
-                </div>
-                <a href="{% url 'admin_dashboard' %}" class="btn-premium inline-flex items-center gap-2 px-6 py-3 bg-primary/10 border border-primary/40 text-primary font-semibold uppercase tracking-[0.15em] rounded-2xl hover:bg-primary hover:text-background transition-all">
-                    <span class="material-symbols-outlined">open_in_new</span>
-                    Open Full Admin Panel
-                </a>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div class="stat-card">
-                    <div class="flex items-center justify-between mb-3">
-                        <p class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Pending</p>
-                        <span class="material-symbols-outlined text-primary text-xl">pending_actions</span>
-                    </div>
-                    <div class="stat-value">{{ requests.count }}</div>
-                    <p class="stat-label">Awaiting review</p>
-                </div>
-                <div class="stat-card">
-                    <div class="flex items-center justify-between mb-3">
-                        <p class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Loans</p>
-                        <span class="material-symbols-outlined text-secondary text-xl">library_books</span>
-                    </div>
-                    <div class="stat-value">{{ active_loans.count }}</div>
-                    <p class="stat-label">Currently issued</p>
-                </div>
-                <div class="stat-card">
-                    <div class="flex items-center justify-between mb-3">
-                        <p class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Books</p>
-                        <span class="material-symbols-outlined text-tertiary text-xl">menu_book</span>
-                    </div>
-                    <div class="stat-value">{{ total_books }}</div>
-                    <p class="stat-label">Titles in catalog</p>
-                </div>
-                <div class="stat-card">
-                    <div class="flex items-center justify-between mb-3">
-                        <p class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Available</p>
-                        <span class="material-symbols-outlined text-secondary text-xl">verified</span>
-                    </div>
-                    <div class="stat-value">{{ available_books }}</div>
-                    <p class="stat-label">Ready to issue</p>
-                </div>
-            </div>
-
-            <div class="grid gap-6 xl:grid-cols-2">
-                <div class="bg-surface-container-high border border-outline-variant rounded-3xl p-6 shadow-xl">
-                    <div class="flex items-center justify-between mb-5">
-                        <div>
-                            <p class="font-label text-[10px] uppercase tracking-[0.3em] text-secondary">Pending Requests</p>
-                            <h3 class="text-2xl font-headline font-black text-on-background mt-2">{{ requests.count }}</h3>
-                        </div>
-                        <span class="badge badge-cyan">Live</span>
-                    </div>
-                    <div class="space-y-4">
-                        {% for req in requests|slice:":4" %}
-                        <div class="rounded-2xl border border-outline-variant bg-background/40 p-4">
-                            <p class="text-sm font-semibold text-on-background">{{ req.book.title }}</p>
-                            <p class="mt-1 text-xs text-on-surface-variant">{{ req.student.username }} • {{ req.request_time|date:'M d, Y H:i' }}</p>
-                        </div>
-                        {% empty %}
-                        <div class="rounded-2xl bg-background/40 p-6 text-center">
-                            <p class="text-sm font-semibold text-on-background">No pending requests</p>
-                            <p class="text-xs text-on-surface-variant mt-1">Everything is up to date right now.</p>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div class="bg-surface-container-high border border-outline-variant rounded-3xl p-6 shadow-xl">
-                    <div class="flex items-center justify-between mb-5">
-                        <div>
-                            <p class="font-label text-[10px] uppercase tracking-[0.3em] text-secondary">Active Loans</p>
-                            <h3 class="text-2xl font-headline font-black text-on-background mt-2">{{ active_loans.count }}</h3>
-                        </div>
-                        <span class="badge badge-green">Tracked</span>
-                    </div>
-                    <div class="space-y-4">
-                        {% for loan in active_loans|slice:":4" %}
-                        <div class="rounded-2xl border border-outline-variant bg-background/40 p-4">
-                            <p class="text-sm font-semibold text-on-background">{{ loan.book.title }}</p>
-                            <p class="mt-1 text-xs text-on-surface-variant">{{ loan.student.username }} • Due {{ loan.due_date|date:'M d, Y' }}</p>
-                        </div>
-                        {% empty %}
-                        <div class="rounded-2xl bg-background/40 p-6 text-center">
-                            <p class="text-sm font-semibold text-on-background">No active loans</p>
-                            <p class="text-xs text-on-surface-variant mt-1">Issued books will appear here for quick monitoring.</p>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
+    <!-- Admin Quick Stats -->
+    {% if user.is_staff %}
+    <div class="glass-card delay-1" style="display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:24px; padding:24px 48px;">
+        <div style="text-align:center;">
+            <p style="font-size:13px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em; margin:0 0 4px;">Total Books</p>
+            <p style="font-family:var(--font-display); font-weight:700; font-size:32px; margin:0;">{{ total_books }}</p>
         </div>
-    </section>
+        <div style="width:1px; height:40px; background:var(--glass-border);"></div>
+        <div style="text-align:center;">
+            <p style="font-size:13px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em; margin:0 0 4px;">Available</p>
+            <p style="font-family:var(--font-display); font-weight:700; font-size:32px; margin:0; color:#059669;">{{ available_books }}</p>
+        </div>
+        <div style="width:1px; height:40px; background:var(--glass-border);"></div>
+        <div style="text-align:center;">
+            <p style="font-size:13px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em; margin:0 0 4px;">Pending</p>
+            <p style="font-family:var(--font-display); font-weight:700; font-size:32px; margin:0; color:#D97706;">{{ pending_requests }}</p>
+        </div>
+        <div style="width:1px; height:40px; background:var(--glass-border);"></div>
+        <div style="text-align:center; display:flex; gap:12px;">
+            <a href="{% url 'admin_dashboard' %}" class="btn-ultra btn-primary" style="padding:12px 24px;">
+                <span class="material-symbols-outlined" style="font-size:20px;">dashboard_customize</span>
+                Admin Panel
+            </a>
+            <a href="/admin/" class="btn-ultra btn-secondary" style="padding:12px 24px;">
+                <span class="material-symbols-outlined" style="font-size:20px;">settings_suggest</span>
+                Backend
+            </a>
+        </div>
+    </div>
     {% endif %}
 
-    <!-- Quick Actions -->
-    {% if user.is_authenticated %}
-    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <a href="{% url 'student_dashboard' %}" class="premium-card bg-surface-container-high border border-outline-variant rounded-3xl p-6 shadow-xl hover:border-primary/40 group">
-            <div class="flex items-center gap-4">
-                <div class="icon-container">
-                    <span class="material-symbols-outlined text-primary text-2xl">person</span>
-                </div>
-                <div>
-                    <h3 class="text-lg font-headline font-bold text-on-background group-hover:text-primary transition-colors">My Dashboard</h3>
-                    <p class="text-xs text-on-surface-variant">View profile and loans</p>
-                </div>
-            </div>
-        </a>
-        <a href="{% url 'qr_scan' %}" class="premium-card bg-surface-container-high border border-outline-variant rounded-3xl p-6 shadow-xl hover:border-secondary/40 group">
-            <div class="flex items-center gap-4">
-                <div class="icon-container">
-                    <span class="material-symbols-outlined text-secondary text-2xl">qr_code_scanner</span>
-                </div>
-                <div>
-                    <h3 class="text-lg font-headline font-bold text-on-background group-hover:text-secondary transition-colors">Scan QR Code</h3>
-                    <p class="text-xs text-on-surface-variant">Quick book request</p>
-                </div>
-            </div>
-        </a>
-        <a href="{% url 'issued_books' %}" class="premium-card bg-surface-container-high border border-outline-variant rounded-3xl p-6 shadow-xl hover:border-tertiary/40 group">
-            <div class="flex items-center gap-4">
-                <div class="icon-container">
-                    <span class="material-symbols-outlined text-tertiary text-2xl">library_books</span>
-                </div>
-                <div>
-                    <h3 class="text-lg font-headline font-bold text-on-background group-hover:text-tertiary transition-colors">My Loans</h3>
-                    <p class="text-xs text-on-surface-variant">Active borrowings</p>
-                </div>
-            </div>
-        </a>
-        {% if user.is_staff %}
-        <a href="{% url 'admin_dashboard' %}" class="premium-card bg-surface-container-high border border-outline-variant rounded-3xl p-6 shadow-xl hover:border-primary/40 group">
-            <div class="flex items-center gap-4">
-                <div class="icon-container">
-                    <span class="material-symbols-outlined text-primary text-2xl">admin_panel_settings</span>
-                </div>
-                <div>
-                    <h3 class="text-lg font-headline font-bold text-on-background group-hover:text-primary transition-colors">Admin Dashboard</h3>
-                    <p class="text-xs text-on-surface-variant">Manage requests and returns</p>
-                </div>
-            </div>
-        </a>
-        {% endif %}
-    </section>
-    {% else %}
-    <section class="hero-section p-8 text-center">
-        <div class="content">
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-6 glow-pink">
-                <span class="material-symbols-outlined text-5xl text-primary">login</span>
-            </div>
-            <h2 class="text-4xl font-headline font-black text-on-background mb-4">Sign In to Request Books</h2>
-            <p class="text-on-surface-variant text-lg mb-8 max-w-2xl mx-auto">Choose the right entry point below. Students use user login, and staff members use admin login.</p>
-            <div class="flex gap-4 justify-center flex-wrap">
-                <a href="{% url 'signup' %}" class="btn-premium px-8 py-4 bg-primary/10 border border-primary/40 text-primary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-primary hover:text-background transition-all inline-flex items-center gap-2">
-                    <span class="material-symbols-outlined">person_add</span>
-                    Register Now
-                </a>
-                <a href="{% url 'login' %}" class="btn-premium px-8 py-4 bg-secondary/10 border border-secondary/40 text-secondary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-secondary hover:text-background transition-all inline-flex items-center gap-2">
-                    <span class="material-symbols-outlined">login</span>
-                    User Login
-                </a>
-                <a href="{% url 'admin_login' %}" class="btn-premium px-8 py-4 bg-tertiary/10 border border-tertiary/40 text-tertiary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-tertiary hover:text-background transition-all inline-flex items-center gap-2">
-                    <span class="material-symbols-outlined">admin_panel_settings</span>
-                    Admin Login
-                </a>
-            </div>
+    <!-- Filter Categories -->
+    <section class="delay-2">
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <a href="{% url 'home' %}" class="badge-ultra" style="text-decoration:none; {% if not selected_category %}background:var(--text-main); color:white; border-color:var(--text-main);{% else %}color:var(--text-main);{% endif %}">All Books</a>
+            {% for code, label in categories %}
+            <a href="{% url 'home' %}?category={{ code }}" class="badge-ultra" style="text-decoration:none; {% if selected_category == code %}background:var(--text-main); color:white; border-color:var(--text-main);{% else %}color:var(--text-main);{% endif %}">{{ label }}</a>
+            {% endfor %}
         </div>
     </section>
-    {% endif %}
 
-    <!-- Books Grid -->
-    <section>
-        <div class="flex items-center justify-between mb-8">
-            <div>
-                <h2 class="text-3xl font-headline font-bold text-on-background">Available Titles</h2>
-                <p class="text-sm text-on-surface-variant mt-2">{{ books|length }} books in collection</p>
-            </div>
-        </div>
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <!-- Masonry Book Grid -->
+    <section class="delay-3">
+        <div class="book-grid-ultra">
             {% for book in books %}
-            <article class="premium-card bg-surface-container-high border border-outline-variant rounded-3xl p-6 shadow-xl group">
-                <div class="flex justify-between items-start gap-3 mb-5">
-                    <span class="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">{{ book.title|slice:":20" }}</span>
-                    <span class="badge {% if book.available %}badge-green{% else %}badge-red{% endif %}">
-                        <span class="material-symbols-outlined text-xs mr-1">{% if book.available %}check_circle{% else %}schedule{% endif %}</span>
-                        {% if book.available %}AVAILABLE{% else %}ISSUED{% endif %}
-                    </span>
+            <div class="book-card-ultra">
+                <a href="{% url 'book_detail' book.pk %}" style="display:block; text-decoration:none;">
+                    <div class="book-cover-area">
+                        <span class="material-symbols-outlined" style="font-size:80px; color:rgba(0,0,0,0.1);">menu_book</span>
+                        <div style="position:absolute; top:16px; right:16px;">
+                            {% if book.available %}
+                            <span class="badge-ultra badge-available">Available</span>
+                            {% else %}
+                            <span class="badge-ultra badge-issued">Issued</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+                <div style="padding:24px; display:flex; flex-direction:column; flex:1;">
+                    <span style="font-size:12px; font-weight:600; color:var(--primary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">{{ book.get_category_display|default:"General" }}</span>
+                    <h3 style="font-size:20px; margin:0 0 8px; color:var(--text-main);"><a href="{% url 'book_detail' book.pk %}" style="color:inherit; text-decoration:none;">{{ book.title }}</a></h3>
+                    <p style="color:var(--text-muted); font-size:15px; margin:0 0 24px;">{{ book.author }}</p>
+                    
+                    <div style="margin-top:auto;">
+                        <a href="{% url 'book_detail' book.pk %}" class="btn-ultra btn-secondary" style="width:100%;">View Details</a>
+                    </div>
                 </div>
-                <div class="mb-6 rounded-2xl bg-gradient-to-br from-primary/10 to-secondary/10 p-8 flex items-center justify-center relative overflow-hidden">
-                    <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 animate-pulse-slow"></div>
-                    <span class="material-symbols-outlined text-7xl text-primary/60 group-hover:text-primary transition-colors duration-300 relative z-10">menu_book</span>
-                </div>
-                <h3 class="text-2xl font-headline font-black text-on-background mb-3 group-hover:text-gradient-pink transition-all">{{ book.title }}</h3>
-                <p class="text-sm text-on-surface-variant mb-6 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-sm">person</span>
-                    {{ book.author }}
-                </p>
-                <div class="flex flex-wrap gap-3 items-center justify-between">
-                    <span class="text-xs uppercase tracking-[0.2em] text-on-surface-variant flex items-center gap-1">
-                        <span class="material-symbols-outlined text-xs">tag</span>
-                        {{ book.isbn|default:'N/A' }}
-                    </span>
-                    <a href="{% url 'book_detail' book.pk %}" class="btn-premium inline-flex items-center gap-2 px-6 py-2 bg-primary/10 text-primary rounded-full text-xs font-semibold hover:bg-primary hover:text-background transition-all">
-                        View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                    </a>
-                </div>
-            </article>
+            </div>
             {% empty %}
-            <div class="col-span-full hero-section p-12 text-center">
-                <div class="content">
-                    <span class="material-symbols-outlined text-7xl text-on-surface-variant mb-4 block">inventory_2</span>
-                    <p class="text-2xl font-headline font-bold text-on-background mb-2">No Books Available</p>
-                    <p class="text-on-surface-variant">Add titles through the admin console to populate the library.</p>
-                </div>
+            <div class="glass-card" style="grid-column:1/-1; text-align:center; padding:80px 24px;">
+                <span class="material-symbols-outlined" style="font-size:64px; color:var(--text-muted); margin-bottom:16px;">auto_stories</span>
+                <h2 style="font-size:24px; margin:0 0 8px;">No Books Found</h2>
+                <p style="color:var(--text-muted); font-size:16px;">Try clearing your filters or searching for something else.</p>
             </div>
             {% endfor %}
         </div>
     </section>
+
 </div>
 {% endblock %}

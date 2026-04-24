@@ -18,10 +18,10 @@ def env_list(name, default=""):
 
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-change-this-to-a-secure-key')
 DEBUG = env_bool('DEBUG', True)
-ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1,.pythonanywhere.com')
 CSRF_TRUSTED_ORIGINS = env_list(
     'CSRF_TRUSTED_ORIGINS',
-    'http://localhost,http://127.0.0.1'
+    'http://localhost,http://127.0.0.1,https://*.pythonanywhere.com'
 )
 
 INSTALLED_APPS = [

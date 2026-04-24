@@ -15,6 +15,36 @@ class StudentUser(AbstractUser):
     phone_number = models.CharField(max_length=20)
     university = models.CharField(max_length=150, blank=True)
     department = models.CharField(max_length=150, blank=True)
+    qr_code_image = models.ImageField(upload_to='student_qrs/', blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+        
+        if is_new or not self.qr_code_image:
+            import qrcode
+            from django.core.files import File
+            from io import BytesIO
+
+            qr_data = (
+                f'Student: {self.get_full_name() or self.username}\n'
+                f'Roll No: {self.roll_no}\n'
+                f'University: {self.university}\n'
+                f'SMARTLIB-PROFILE-ID: {self.pk}'
+            )
+            
+            qr = qrcode.QRCode(version=1, box_size=10, border=4)
+            qr.add_data(qr_data)
+            qr.make(fit=True)
+            
+            img = qr.make_image(fill_color="black", back_color="white")
+            buffer = BytesIO()
+            img.save(buffer, format='PNG')
+            
+            filename = f'student_{self.pk}_qr.png'
+            self.qr_code_image.save(filename, File(buffer), save=False)
+            buffer.close()
+            super().save(update_fields=['qr_code_image'])
 
     def __str__(self) -> str:
         full_name = self.get_full_name()
@@ -22,11 +52,25 @@ class StudentUser(AbstractUser):
 
 
 class Book(models.Model):
+    class Category(models.TextChoices):
+        COMPUTER_SCIENCE = 'CS', _('Computer Science')
+        PYTHON = 'PY', _('Python')
+        WEB_DEV = 'WD', _('Web Development')
+        DATA_SCIENCE = 'DS', _('Data Science')
+        SOFTWARE_ENG = 'SE', _('Software Engineering')
+        GENERAL = 'GN', _('General Programming')
+
     title = models.CharField(max_length=255)
     author = models.CharField(max_length=255)
     isbn = models.CharField(max_length=50, blank=True)
     description = models.TextField(blank=True, default='', help_text='Brief description of the book')
     published_year = models.PositiveIntegerField(null=True, blank=True, help_text='Year of publication')
+    category = models.CharField(
+        max_length=2,
+        choices=Category.choices,
+        default=Category.GENERAL,
+        help_text='Book category',
+    )
     cover_image = models.ImageField(upload_to='book_covers/', blank=True, null=True, help_text='Book cover image')
     available = models.BooleanField(default=True)
     current_holder = models.ForeignKey(
@@ -47,7 +91,7 @@ class Book(models.Model):
         return reverse('book_detail', kwargs={'pk': self.pk})
 
     def qr_code_data(self) -> str:
-        return f'http://127.0.0.1:8000{self.get_absolute_url()}'
+        return self.get_absolute_url()
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         created = self.pk is None

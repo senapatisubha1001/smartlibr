@@ -1,179 +1,118 @@
 {% extends 'library/base.html' %}
-{% block title %}{{ book.title }} - SmartLib{% endblock %}
+{% block title %}{{ book.title }}{% endblock %}
 {% block content %}
-<div class="grid gap-8 lg:grid-cols-12 animate-fade-in">
-    <!-- Main Book Info -->
-    <section class="lg:col-span-7 bg-surface-container-high border border-outline-variant rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-        <div class="relative z-10">
-            <span class="inline-flex items-center gap-2 px-3 py-1 bg-secondary/10 text-secondary text-[10px] uppercase tracking-[0.3em] rounded-full font-label mb-4">
-                <span class="material-symbols-outlined text-sm">menu_book</span>
-                Book Overview
-            </span>
-            <h1 class="text-5xl font-headline font-black mb-4 text-on-background">{{ book.title }}</h1>
+<div class="anim-slide-up" style="display:flex; flex-direction:column; gap:48px;">
+    
+    <div style="display:flex; align-items:center; gap:8px;">
+        <a href="{% url 'home' %}" style="text-decoration:none; color:var(--text-muted); font-weight:500; font-size:14px; display:inline-flex; align-items:center; gap:4px;">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span> Back to Catalog
+        </a>
+    </div>
 
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:48px;">
+        
+        <!-- Left: Book Visual & Details -->
+        <div style="display:flex; flex-direction:column; gap:32px;">
+            <div class="book-cover-area" style="width:100%; height:300px; border-radius:32px;">
+                <span class="material-symbols-outlined" style="font-size:120px; color:rgba(0,0,0,0.1);">menu_book</span>
+            </div>
+            <div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                    <span class="badge-ultra" style="color:var(--primary);">{{ book.get_category_display|default:"General" }}</span>
+                    {% if "scan" in request.META.HTTP_REFERER %}
+                    <span class="badge-ultra" style="background:var(--primary); color:#fff; border:none;">
+                        <span class="material-symbols-outlined" style="font-size:14px; vertical-align:middle;">check_circle</span> Scanned
+                    </span>
+                    {% endif %}
+                    {% if book.available %}
+                    <span class="badge-ultra badge-available">Available</span>
+                    {% else %}
+                    <span class="badge-ultra badge-issued">Issued</span>
+                    {% endif %}
+                </div>
+                <h1 style="font-size:clamp(2.5rem, 4vw, 3.5rem); margin:0 0 8px;">{{ book.title }}</h1>
+                <p style="font-size:24px; color:var(--text-muted); margin:0;">By {{ book.author }}</p>
+            </div>
+            
             {% if book.description %}
-            <p class="text-on-surface-variant mb-6 leading-relaxed">{{ book.description }}</p>
-            {% else %}
-            <p class="text-on-surface-variant mb-6">Detailed information about this book in the library management system.</p>
+            <div class="glass-card">
+                <h3 style="font-size:18px; margin:0 0 12px;">About this book</h3>
+                <p style="color:var(--text-main); font-size:16px; line-height:1.7; margin:0;">{{ book.description }}</p>
+            </div>
             {% endif %}
 
-            <div class="grid gap-4 sm:grid-cols-2 mb-8">
-                <div class="rounded-3xl bg-surface-container-low p-4 hover:border-secondary/40 border border-transparent transition-all">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">person</span>
-                        <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Author</p>
-                    </div>
-                    <p class="text-sm text-on-background font-semibold">{{ book.author }}</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+                <div class="glass-card" style="padding:24px;">
+                    <span style="font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">ISBN</span>
+                    <p style="font-size:16px; font-weight:500; margin:4px 0 0;">{{ book.isbn|default:'N/A' }}</p>
                 </div>
-                <div class="rounded-3xl bg-surface-container-low p-4 hover:border-secondary/40 border border-transparent transition-all">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">tag</span>
-                        <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">ISBN</p>
-                    </div>
-                    <p class="text-sm text-on-background font-semibold">{{ book.isbn|default:'N/A' }}</p>
+                <div class="glass-card" style="padding:24px;">
+                    <span style="font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Published</span>
+                    <p style="font-size:16px; font-weight:500; margin:4px 0 0;">{{ book.published_year|default:'N/A' }}</p>
                 </div>
-                {% if book.published_year %}
-                <div class="rounded-3xl bg-surface-container-low p-4 hover:border-secondary/40 border border-transparent transition-all">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">calendar_today</span>
-                        <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Published</p>
-                    </div>
-                    <p class="text-sm text-on-background font-semibold">{{ book.published_year }}</p>
-                </div>
-                {% endif %}
             </div>
-
-            <div class="grid gap-4 sm:grid-cols-2 items-center mb-8">
-                <div class="rounded-3xl bg-surface-container-low p-4 hover:border-secondary/40 border border-transparent transition-all">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">{% if book.available %}check_circle{% else %}schedule{% endif %}</span>
-                        <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Status</p>
-                    </div>
-                    <p class="font-bold text-sm {% if book.available %}text-secondary{% else %}text-error{% endif %}">{% if book.available %}Available{% else %}Issued{% endif %}</p>
+        </div>
+        
+        <!-- Right: Action & Ticket -->
+        <div style="display:flex; flex-direction:column; gap:24px; max-width:400px; margin:0 auto; width:100%;">
+            
+            <!-- Ticket UI -->
+            <div class="ticket-ui">
+                <div style="margin-bottom:24px;">
+                    <h3 style="font-size:18px; margin:0 0 4px;">Digital Access Pass</h3>
+                    <p style="font-size:14px; color:var(--text-muted); margin:0;">Scan to access this book</p>
                 </div>
-                <div class="rounded-3xl bg-surface-container-low p-4 text-center">
-                    <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Book QR</p>
+                
+                <div style="background:#fff; padding:16px; border-radius:16px; display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,0.05);">
                     {% if book.qr_code_image %}
-                    <div class="mx-auto h-40 w-40 rounded-2xl bg-white border border-outline-variant flex items-center justify-center overflow-hidden">
-                        <img src="{{ book.qr_code_image.url }}" alt="Book QR Code" class="w-full h-full object-cover" />
-                    </div>
-                    <p class="text-xs text-on-surface-variant mt-3">Scan to access this book</p>
+                    <img src="{{ book.qr_code_image.url }}" alt="QR" style="width:200px; height:200px; object-fit:contain; display:block;" />
                     {% else %}
-                    <div class="mx-auto h-40 w-40 rounded-2xl bg-background border border-outline-variant flex items-center justify-center">
-                        <span class="material-symbols-outlined text-6xl text-secondary">qr_code</span>
+                    <div style="width:200px; height:200px; background:rgba(0,0,0,0.02); display:flex; align-items:center; justify-content:center;">
+                        <span class="material-symbols-outlined" style="font-size:48px; color:var(--glass-border);">qr_code</span>
                     </div>
-                    <p class="text-xs text-on-surface-variant mt-3">QR will be generated when issued</p>
+                    {% endif %}
+                </div>
+                
+                <div class="ticket-divider"></div>
+                
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:13px; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Status</span>
+                    {% if book.available %}
+                    <span class="badge-ultra badge-available">Available</span>
+                    {% else %}
+                    <span class="badge-ultra badge-issued">Issued</span>
                     {% endif %}
                 </div>
             </div>
 
+            <!-- Action Area -->
             {% if user.is_authenticated %}
                 {% if book.available %}
-                <form method="post" action="{% url 'request_book' book.pk %}" class="grid gap-4 sm:grid-cols-2">
+                <form method="post" action="{% url 'request_book' book.pk %}" style="width:100%;">
                     {% csrf_token %}
-                    <button type="submit" class="py-4 px-6 bg-secondary/10 border border-secondary/40 text-secondary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-secondary hover:text-background transition-all flex items-center justify-center gap-2 group">
-                        <span class="material-symbols-outlined group-hover:scale-110 transition-transform">add_shopping_cart</span>
-                        Request Book
+                    <button type="submit" class="btn-ultra btn-primary" style="width:100%; padding:20px; font-size:16px;">
+                        Request to Borrow
                     </button>
-                    <a class="py-4 px-6 bg-surface-container-low border border-outline-variant text-on-background font-semibold uppercase tracking-[0.15em] rounded-3xl text-center flex items-center justify-center gap-2 hover:border-secondary/40 transition-all" href="{% url 'home' %}">
-                        <span class="material-symbols-outlined">arrow_back</span>
-                        Back to catalog
-                    </a>
                 </form>
-                {% else %}
-                <div class="rounded-3xl bg-error/10 border border-error/30 p-6 text-error flex items-start gap-3">
-                    <span class="material-symbols-outlined text-2xl">error</span>
-                    <div>
-                        <p class="font-semibold">Book Currently Issued</p>
-                        <p class="text-sm mt-1">This book is currently issued and cannot be requested.</p>
-                    </div>
-                </div>
                 {% endif %}
             {% else %}
-            <div class="rounded-3xl bg-surface-container-low border border-outline-variant p-6">
-                <p class="mb-3 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary">login</span>
-                    Please <a class="text-primary font-semibold hover:underline" href="{% url 'login' %}?next={% url 'book_detail' book.pk %}">login</a> to request this book.
-                </p>
+            <div class="glass-card" style="text-align:center;">
+                <p style="margin:0 0 16px; font-weight:500;">Please log in to request this book.</p>
+                <a href="{% url 'login' %}?next={% url 'book_detail' book.pk %}" class="btn-ultra btn-secondary" style="width:100%;">Log In</a>
             </div>
             {% endif %}
-        </div>
-    </section>
 
-    <!-- Sidebar -->
-    <aside class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-        <div class="absolute inset-0 bg-gradient-to-br from-secondary/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-        <div class="relative z-10">
-            <h2 class="font-headline text-2xl font-black text-on-background mb-4 accent-text-cyan flex items-center gap-2">
-                <span class="material-symbols-outlined">menu_book</span>
-                Book Details
-            </h2>
-            <p class="text-on-surface-variant mb-6">Scan the QR code or request this title through the library system.</p>
-
-            <div class="bg-background/30 border border-outline-variant rounded-3xl p-6 space-y-4">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Latest Request</p>
-                        <p class="text-sm text-on-background font-semibold">
-                            {% if existing_request %}
-                            <span class="inline-flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm text-secondary">
-                                    {% if existing_request.status == 'PENDING' %}pending{% elif existing_request.status == 'APPROVED' %}check_circle{% elif existing_request.status == 'DENIED' %}cancel{% else %}library_add{% endif %}
-                                </span>
-                                {{ existing_request.get_status_display }}
-                            </span>
-                            {% else %}
-                            No current request
-                            {% endif %}
-                        </p>
-                    </div>
-                    {% if existing_request %}
-                    <span class="text-xs text-on-surface-variant">{{ existing_request.request_time|date:"M d, Y" }}</span>
-                    {% endif %}
-                </div>
-
-                {% if existing_request and existing_request.admin_comment %}
-                <div class="pt-4 border-t border-outline-variant">
-                    <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Admin Note</p>
-                    <p class="text-sm text-on-background bg-background/50 rounded-2xl p-3">{{ existing_request.admin_comment }}</p>
-                </div>
-                {% endif %}
-
-                {% if existing_request and existing_request.issued_time %}
-                <div class="pt-4 border-t border-outline-variant">
-                    <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Issued On</p>
-                    <p class="text-sm text-on-background font-semibold">{{ existing_request.issued_time|date:"F d, Y H:i" }}</p>
-                </div>
-                {% if existing_request.due_date %}
-                <div class="pt-4 border-t border-outline-variant">
-                    <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Due Date</p>
-                    <p class="text-sm {% if existing_request.is_overdue %}text-error font-bold{% else %}text-on-background{% endif %}">
-                        {{ existing_request.due_date|date:"F d, Y" }}
-                        {% if existing_request.is_overdue %}
-                        <span class="ml-2 text-xs">(OVERDUE)</span>
-                        {% endif %}
-                    </p>
-                </div>
-                {% endif %}
-                {% endif %}
-            </div>
-
-            {% if book.current_holder %}
-            <div class="mt-6 bg-background/30 border border-outline-variant rounded-3xl p-6">
-                <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Current Holder</p>
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                        <span class="material-symbols-outlined text-primary">person</span>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-on-background">{{ book.current_holder.get_full_name|default:book.current_holder.username }}</p>
-                        <p class="text-xs text-on-surface-variant">Roll: {{ book.current_holder.roll_no }}</p>
-                    </div>
+            {% if existing_request %}
+            <div class="glass-card" style="margin-top:16px; border-left:4px solid var(--primary);">
+                <h4 style="font-size:15px; margin:0 0 8px;">Your Request</h4>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:13px; color:var(--text-muted);">Status</span>
+                    <span class="badge-ultra">{{ existing_request.get_status_display }}</span>
                 </div>
             </div>
             {% endif %}
+
         </div>
-    </aside>
+    </div>
 </div>
 {% endblock %}

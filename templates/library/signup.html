@@ -1,123 +1,69 @@
 {% extends 'library/base.html' %}
-{% block title %}Register - SmartLib{% endblock %}
+{% block title %}Join SmartLib{% endblock %}
 {% block content %}
-<div class="grid place-items-center min-h-[80vh] animate-fade-in">
-    <div class="w-full max-w-5xl bg-surface-container-high border border-outline-variant rounded-3xl p-10 shadow-2xl relative overflow-hidden group">
-        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-        <div class="relative z-10">
-            {% if not registered_user %}
-            <!-- Registration Form -->
-            <div class="grid gap-8 lg:grid-cols-2">
-                <div class="space-y-6">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 text-secondary text-[10px] uppercase tracking-[0.3em] rounded-full font-label">
-                        <span class="material-symbols-outlined text-sm">person_add</span>
-                        User Registration
+<div class="split-auth anim-slide-up" style="margin:-48px -24px; min-height:100vh;">
+    <!-- Left: Branding/Visual -->
+    <div class="split-left">
+        <div style="max-width:480px; position:relative; z-index:10;">
+            <div style="display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; background:rgba(255,255,255,0.3); backdrop-filter:blur(10px); border-radius:20px; border:1px solid rgba(255,255,255,0.5); margin-bottom:32px;">
+                <span class="material-symbols-outlined" style="font-size:32px; color:#fff;">qr_code_2</span>
+            </div>
+            <h1 style="font-size:clamp(3rem, 5vw, 4.5rem); color:#fff; margin:0 0 24px; line-height:1.1; text-shadow:0 4px 24px rgba(0,0,0,0.1);">Join SmartLib today.</h1>
+            <p style="font-size:20px; color:rgba(255,255,255,0.9); margin:0;">Get instant access to thousands of books with our seamless digital QR pass system.</p>
+        </div>
+    </div>
+    
+    <!-- Right: Form -->
+    <div class="split-right">
+        <div style="width:100%; max-width:480px; animation:slideUpFade 0.8s ease forwards;">
+            <h2 style="font-size:32px; margin:0 0 8px;">Create Account</h2>
+            <p style="color:var(--text-muted); margin:0 0 40px;">Fill out your student details below.</p>
+            
+            <form method="post" style="display:grid; gap:20px;">
+                {% csrf_token %}
+                {% for field in form %}
+                <div>
+                    <label style="display:block; font-size:12px; font-weight:600; color:var(--text-main); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">{{ field.label }}</label>
+                    <div class="form-control-wrapper">
+                        {{ field }}
                     </div>
-                    <h1 class="text-5xl font-headline font-black text-on-background accent-text-pink">Create Your Account</h1>
-                    <p class="text-on-surface-variant leading-relaxed">Register to access the SmartLib library management system and start borrowing books.</p>
-
-                    {% if form.errors %}
-                    <div class="p-4 rounded-2xl bg-error/10 border border-error/30">
-                        <div class="flex items-start gap-3 mb-2">
-                            <span class="material-symbols-outlined text-error">error</span>
-                            <p class="text-sm font-semibold text-error">Registration Errors</p>
-                        </div>
-                        <ul class="text-xs text-on-surface-variant space-y-1 ml-8">
-                            {% for field, errors in form.errors.items %}
-                                {% for error in errors %}
-                                <li>{{ error }}</li>
-                                {% endfor %}
-                            {% endfor %}
-                        </ul>
+                    {% if field.errors %}
+                    <div style="color:#DC2626; font-size:13px; margin-top:8px; font-weight:500;">
+                        {% for error in field.errors %}{{ error }}{% endfor %}
                     </div>
                     {% endif %}
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="rounded-3xl bg-background/40 border border-outline-variant p-4 hover:border-secondary/40 transition-all">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="material-symbols-outlined text-secondary">qr_code</span>
-                                <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Instant QR</p>
-                            </div>
-                            <p class="text-sm text-on-background">Live preview while you fill the form.</p>
-                        </div>
-                        <div class="rounded-3xl bg-background/40 border border-outline-variant p-4 hover:border-secondary/40 transition-all">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="material-symbols-outlined text-secondary">security</span>
-                                <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Secure Sync</p>
-                            </div>
-                            <p class="text-sm text-on-background">Encrypted student data storage.</p>
-                        </div>
-                    </div>
                 </div>
-                
-                <div class="rounded-3xl bg-background/30 border border-outline-variant p-8">
-                    <form method="post" class="space-y-6">
-                        {% csrf_token %}
-                        
-                        <div class="space-y-4">
-                            {% for field in form %}
-                            <div class="relative">
-                                <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-2">{{ field.label }}</label>
-                                <div class="relative">
-                                    {{ field }}
-                                    {% if field.field.widget.input_type == 'password' %}
-                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">lock</span>
-                                    {% elif 'email' in field.name %}
-                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">email</span>
-                                    {% elif 'phone' in field.name %}
-                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">phone</span>
-                                    {% endif %}
-                                </div>
-                                {% if field.errors %}
-                                <p class="mt-2 text-xs text-error flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-sm">warning</span>
-                                    {{ field.errors|join:", " }}
-                                </p>
-                                {% endif %}
-                            </div>
-                            {% endfor %}
-                        </div>
-                        
-                        <button type="submit" class="w-full py-4 bg-secondary/10 border border-secondary/40 text-secondary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-secondary hover:text-background transition-all flex items-center justify-center gap-2 group">
-                            <span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">autorenew</span>
-                            Register Now
-                        </button>
-                    </form>
-                </div>
-            </div>
+                {% endfor %}
+                <button type="submit" class="btn-ultra btn-primary" style="padding:16px; margin-top:16px; font-size:16px; width:100%;">
+                    Create Account
+                </button>
+            </form>
             
-            {% else %}
-            <!-- Success State with QR Code -->
-            <div class="text-center space-y-8">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-secondary/20 mb-4">
-                    <span class="material-symbols-outlined text-5xl text-secondary">check_circle</span>
-                </div>
-                <h1 class="text-5xl font-headline font-black text-on-background accent-text-cyan">Registration Successful!</h1>
-                <p class="text-on-surface-variant text-lg">Welcome to SmartLib, {{ registered_user.get_full_name|default:registered_user.username }}.</p>
-
-                {% if qr_code %}
-                <div class="max-w-md mx-auto bg-background/50 border border-outline-variant rounded-3xl p-8">
-                    <h2 class="text-2xl font-headline font-bold text-on-background mb-4">Your Student QR Pass</h2>
-                    <div class="bg-white rounded-2xl p-6 inline-block">
-                        <img src="data:image/png;base64,{{ qr_code }}" alt="Student QR Code" class="w-64 h-64" />
-                    </div>
-                    <p class="text-sm text-on-surface-variant mt-4">Scan this code to quickly access your student profile.</p>
-                </div>
-                {% endif %}
-
-                <div class="flex gap-4 justify-center">
-                    <a href="{% url 'home' %}" class="px-8 py-4 bg-primary/10 border border-primary/40 text-primary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-primary hover:text-background transition-all inline-flex items-center gap-2">
-                        <span class="material-symbols-outlined">home</span>
-                        Go to Library
-                    </a>
-                    <a href="{% url 'issued_books' %}" class="px-8 py-4 bg-secondary/10 border border-secondary/40 text-secondary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-secondary hover:text-background transition-all inline-flex items-center gap-2">
-                        <span class="material-symbols-outlined">menu_book</span>
-                        My Loans
-                    </a>
-                </div>
-            </div>
-            {% endif %}
+            <p style="text-align:center; margin-top:40px; color:var(--text-muted); font-size:15px;">
+                Already have an account? <a href="{% url 'login' %}" style="color:var(--primary); font-weight:600; text-decoration:none;">Log in</a>
+            </p>
         </div>
     </div>
 </div>
+
+<style>
+/* Override default django form widget styles to match input-ultra */
+.form-control-wrapper input, .form-control-wrapper select {
+    width: 100%;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(0,0,0,0.05);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--text-main);
+    transition: var(--transition-smooth);
+}
+.form-control-wrapper input:focus, .form-control-wrapper select:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+}
+</style>
 {% endblock %}

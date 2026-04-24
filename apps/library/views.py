@@ -11,7 +11,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -139,8 +139,18 @@ class LoginUser(LoginView):
 
 
 class AdminLoginView(LoginView):
-    template_name = 'library/login.html'
+    template_name = 'library/admin_login.html'
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        user = form.get_user()
+        if not user.is_staff:
+            messages.error(self.request, 'This login is strictly for library staff only.')
+            return self.form_invalid(form)
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('admin_dashboard')
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
@@ -171,10 +181,11 @@ class LogoutUser(LogoutView):
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    books = cache.get('book_list')
-    if books is None:
-        books = Book.objects.select_related('current_holder').all()
-        cache.set('book_list', books, timeout=300)  # 5 minutes
+    # Category filtering
+    selected_category = request.GET.get('category', '')
+    books_qs = Book.objects.select_related('current_holder').all()
+    if selected_category:
+        books_qs = books_qs.filter(category=selected_category)
     
     # Dynamic statistics
     total_books = Book.objects.count()
@@ -187,12 +198,14 @@ def home(request: HttpRequest) -> HttpResponse:
     capacity_percentage = round((active_loans / total_books * 100) if total_books > 0 else 0, 1)
     
     context = {
-        'books': books,
+        'books': books_qs,
         'total_books': total_books,
         'available_books': available_books,
         'pending_requests': pending_requests,
         'active_loans': active_loans,
         'capacity_percentage': capacity_percentage,
+        'categories': Book.Category.choices,
+        'selected_category': selected_category,
     }
 
     if request.user.is_authenticated and request.user.is_staff:
@@ -213,6 +226,19 @@ def book_detail(request: HttpRequest, pk: int) -> HttpResponse:
     return render(request, 'library/book_detail.html', {
         'book': book,
         'existing_request': existing_request,
+    })
+
+
+def book_api_detail(request: HttpRequest, pk: int) -> JsonResponse:
+    book = get_object_or_404(Book, pk=pk)
+    return JsonResponse({
+        'id': book.pk,
+        'title': book.title,
+        'author': book.author,
+        'category': book.get_category_display(),
+        'available': book.available,
+        'url': book.get_absolute_url(),
+        'request_url': reverse('request_book', kwargs={'pk': book.pk})
     })
 
 
@@ -243,6 +269,13 @@ def issued_books(request: HttpRequest) -> HttpResponse:
     return render(request, 'library/issued_books.html', {'issued': issued})
 
 
+@login_required
+def profile_view(request: HttpRequest) -> HttpResponse:
+    return render(request, 'library/profile.html', {
+        'student': request.user
+    })
+
+
 def staff_required(user: Any) -> bool:
     return user.is_active and user.is_staff
 
@@ -253,8 +286,19 @@ def admin_dashboard(request: HttpRequest) -> HttpResponse:
         return redirect(f"{reverse('admin_login')}?next={request.path}")
 
     dashboard_context = get_admin_dashboard_context()
-    requests = dashboard_context['requests']
+    requests_qs = dashboard_context['requests']
     active_loans = dashboard_context['active_loans']
+
+    # Real statistics
+    today = timezone.now().date()
+    approved_today = BookRequest.objects.filter(
+        status=BookRequest.Status.APPROVED,
+        issued_time__date=today,
+    ).count()
+    overdue_count = 0
+    for loan in active_loans:
+        if loan.is_overdue():
+            overdue_count += 1
 
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -299,6 +343,8 @@ def admin_dashboard(request: HttpRequest) -> HttpResponse:
 
         return redirect('admin_dashboard')
 
+    dashboard_context['approved_today'] = approved_today
+    dashboard_context['overdue_count'] = overdue_count
     return render(request, 'library/admin_dashboard.html', dashboard_context)
 
 

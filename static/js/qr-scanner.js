@@ -71,7 +71,7 @@ function handleQRCodeScan(decodedText) {
 
     // Parse the URL from QR code
     try {
-        const url = new URL(decodedText);
+        const url = new URL(decodedText, window.location.origin);
         const pathParts = url.pathname.split('/').filter(part => part);
         
         // Check if it's a book URL (e.g., /books/1/)

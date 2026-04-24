@@ -1,126 +1,113 @@
 {% extends 'library/base.html' %}
-{% block title %}Scan QR Code - SmartLib{% endblock %}
+{% block title %}Scan QR - SmartLib{% endblock %}
 {% block content %}
-<div class="space-y-8 animate-fade-in">
-    <!-- Header -->
-    <section class="bg-surface-container-high border border-outline-variant rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-        <div class="absolute inset-0 bg-gradient-to-br from-secondary/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-        <div class="relative z-10">
-            <div class="text-center">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-secondary/10 mb-4">
-                    <span class="material-symbols-outlined text-5xl text-secondary">qr_code_scanner</span>
-                </div>
-                <div class="flex items-center justify-center gap-2 mb-2">
-                    <span class="material-symbols-outlined text-secondary">photo_camera</span>
-                    <p class="font-label text-[10px] uppercase tracking-[0.3em] text-secondary">Quick Scan</p>
-                </div>
-                <h1 class="text-5xl font-headline font-black text-on-background neon-text-cyan">Scan Book QR Code</h1>
-                <p class="text-on-surface-variant text-lg mt-3 max-w-2xl mx-auto">
-                    Point your camera at a book's QR code to quickly access and request it
-                </p>
+<div class="anim-slide-up" style="display:flex; flex-direction:column; align-items:center; gap:32px; max-width:600px; margin:0 auto; position:relative;">
+    
+    <div style="text-align:center;">
+        <span class="badge-ultra" style="margin-bottom:16px; color:var(--primary);">Instant Request</span>
+        <h1 style="font-size:36px; margin:0 0 8px;">Scan to Borrow</h1>
+        <p style="color:var(--text-muted); font-size:16px;">Point your camera at a book's QR code to view details.</p>
+    </div>
+
+    <!-- Scanner Container -->
+    <div class="glass-card" style="padding:12px; width:100%; aspect-ratio:1/1; position:relative; overflow:hidden;">
+        <div id="reader" style="width:100%; height:100%; border-radius:20px; overflow:hidden; border:none !important;"></div>
+        
+        <!-- Animated Scanning Overlay -->
+        <div style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:10; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+            <div id="scan-frame" style="width:70%; height:70%; border:2px solid rgba(255,255,255,0.5); border-radius:24px; position:relative; box-shadow:0 0 0 1000px rgba(0,0,0,0.3);">
+                <!-- Corner Borders -->
+                <div style="position:absolute; top:-4px; left:-4px; width:40px; height:40px; border-top:4px solid #fff; border-left:4px solid #fff; border-radius:12px 0 0 0;"></div>
+                <div style="position:absolute; top:-4px; right:-4px; width:40px; height:40px; border-top:4px solid #fff; border-right:4px solid #fff; border-radius:0 12px 0 0;"></div>
+                <div style="position:absolute; bottom:-4px; left:-4px; width:40px; height:40px; border-bottom:4px solid #fff; border-left:4px solid #fff; border-radius:0 0 0 12px;"></div>
+                <div style="position:absolute; bottom:-4px; right:-4px; width:40px; height:40px; border-bottom:4px solid #fff; border-right:4px solid #fff; border-radius:0 0 12px 0;"></div>
+                <div class="laser-line" style="position:absolute; top:0; left:0; width:100%; height:4px; background:linear-gradient(to right, transparent, var(--primary), transparent); animation:laserMove 2.5s infinite linear;"></div>
             </div>
         </div>
-    </section>
 
-    <!-- Scanner Instructions -->
-    <div class="grid gap-6 lg:grid-cols-3">
-        <div class="bg-surface-container-low border border-outline-variant p-6 rounded-3xl shadow-xl">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-secondary/20 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-secondary text-2xl">camera</span>
+        <!-- Result Overlay (The WOW Card) -->
+        <div id="result-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.95); backdrop-filter:blur(20px); z-index:20; display:none; flex-direction:column; justify-content:center; align-items:center; padding:32px; text-align:center; animation:fadeIn 0.3s ease;">
+            <div id="result-card" class="book-card-ultra" style="width:100%; box-shadow:none; border:none; background:transparent;">
+                <div class="book-cover-area" style="height:180px; margin-bottom:24px; border-radius:24px;">
+                    <span class="material-symbols-outlined" style="font-size:80px; color:rgba(0,0,0,0.1);">menu_book</span>
                 </div>
-                <h3 class="text-xl font-headline font-bold text-on-background">1. Enable Camera</h3>
-            </div>
-            <p class="text-sm text-on-surface-variant">Click the button below to activate your device camera for scanning</p>
-        </div>
-
-        <div class="bg-surface-container-low border border-outline-variant p-6 rounded-3xl shadow-xl">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-primary text-2xl">qr_code</span>
+                <span id="book-category" class="badge-ultra" style="margin-bottom:12px; display:inline-block; color:var(--primary);">CATEGORY</span>
+                <h2 id="book-title" style="font-size:24px; margin:0 0 8px; font-weight:800;">Book Title</h2>
+                <p id="book-author" style="color:var(--text-muted); font-size:16px; margin:0 0 32px;">By Author Name</p>
+                
+                <div style="display:flex; flex-direction:column; gap:12px; width:100%;">
+                    <a id="request-btn" href="#" class="btn-ultra btn-primary" style="padding:16px;">Request to Borrow</a>
+                    <a id="detail-btn" href="#" class="btn-ultra btn-secondary" style="padding:16px;">View Full Page</a>
+                    <button onclick="location.reload()" class="btn-ultra btn-secondary" style="background:none; border:none; color:var(--text-muted); font-size:13px; margin-top:8px;">Scan Another</button>
                 </div>
-                <h3 class="text-xl font-headline font-bold text-on-background">2. Scan QR Code</h3>
             </div>
-            <p class="text-sm text-on-surface-variant">Position the book's QR code within the scanner frame for automatic detection</p>
-        </div>
-
-        <div class="bg-surface-container-low border border-outline-variant p-6 rounded-3xl shadow-xl">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-tertiary/20 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-tertiary text-2xl">check_circle</span>
-                </div>
-                <h3 class="text-xl font-headline font-bold text-on-background">3. Request Book</h3>
-            </div>
-            <p class="text-sm text-on-surface-variant">Once scanned, you'll be prompted to request the book if it's available</p>
         </div>
     </div>
 
-    <!-- Start Scanner Button -->
-    <div class="text-center">
-        <button onclick="startQRScanner()" class="px-12 py-6 bg-secondary/10 border-2 border-secondary/40 text-secondary font-bold uppercase tracking-[0.2em] rounded-3xl hover:bg-secondary hover:text-background transition-all flex items-center gap-3 mx-auto text-lg group">
-            <span class="material-symbols-outlined text-3xl group-hover:rotate-180 transition-transform duration-500">qr_code_scanner</span>
-            Start QR Scanner
-        </button>
+    <div style="display:flex; gap:16px; width:100%;">
+        <a href="{% url 'home' %}" class="btn-ultra btn-secondary" style="flex:1; text-align:center;">Back to Catalog</a>
+        <button id="switch-camera" class="btn-ultra btn-secondary" style="flex:1;">Switch Camera</button>
     </div>
 
-    <!-- Alternative: Manual Search -->
-    <section class="bg-surface-container-high border border-outline-variant rounded-3xl p-8 shadow-2xl">
-        <div class="text-center mb-6">
-            <h2 class="text-2xl font-headline font-bold text-on-background mb-2">Don't have a QR code?</h2>
-            <p class="text-on-surface-variant">Search for books manually by title, author, or ISBN</p>
-        </div>
-        <form action="{% url 'search_books' %}" method="GET" class="max-w-2xl mx-auto">
-            <div class="flex gap-3">
-                <div class="flex-1 relative">
-                    <input 
-                        type="text" 
-                        name="q" 
-                        placeholder="Search for books..." 
-                        class="w-full bg-background/50 border border-outline-variant text-on-background py-4 pl-12 pr-4 rounded-2xl focus:outline-none focus:border-secondary transition-all"
-                    />
-                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-2xl">search</span>
-                </div>
-                <button type="submit" class="px-8 py-4 bg-primary/10 border border-primary/40 text-primary font-semibold uppercase tracking-[0.15em] rounded-2xl hover:bg-primary hover:text-background transition-all flex items-center gap-2">
-                    <span class="material-symbols-outlined">search</span>
-                    Search
-                </button>
-            </div>
-        </form>
-    </section>
-
-    <!-- How It Works -->
-    <section class="bg-surface-container-high border border-outline-variant rounded-3xl p-8 shadow-2xl">
-        <h2 class="text-3xl font-headline font-black text-on-background mb-6 text-center">How QR Code Book Requests Work</h2>
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <div class="text-center">
-                <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
-                    <span class="material-symbols-outlined text-3xl text-primary">person_add</span>
-                </div>
-                <h3 class="text-lg font-headline font-bold text-on-background mb-2">1. Sign In</h3>
-                <p class="text-sm text-on-surface-variant">Create an account with your student details</p>
-            </div>
-            <div class="text-center">
-                <div class="w-16 h-16 rounded-full bg-secondary/20 flex items-center justify-center mx-auto mb-4">
-                    <span class="material-symbols-outlined text-3xl text-secondary">qr_code_scanner</span>
-                </div>
-                <h3 class="text-lg font-headline font-bold text-on-background mb-2">2. Scan QR Code</h3>
-                <p class="text-sm text-on-surface-variant">Use the scanner to scan any book's QR code</p>
-            </div>
-            <div class="text-center">
-                <div class="w-16 h-16 rounded-full bg-tertiary/20 flex items-center justify-center mx-auto mb-4">
-                    <span class="material-symbols-outlined text-3xl text-tertiary">pending</span>
-                </div>
-                <h3 class="text-lg font-headline font-bold text-on-background mb-2">3. Request Book</h3>
-                <p class="text-sm text-on-surface-variant">Submit your request for admin approval</p>
-            </div>
-            <div class="text-center">
-                <div class="w-16 h-16 rounded-full bg-error/20 flex items-center justify-center mx-auto mb-4">
-                    <span class="material-symbols-outlined text-3xl text-error">check_circle</span>
-                </div>
-                <h3 class="text-lg font-headline font-bold text-on-background mb-2">4. Collect Book</h3>
-                <p class="text-sm text-on-surface-variant">Once approved, collect your book from the library</p>
-            </div>
-        </div>
-    </section>
 </div>
+
+<style>
+@keyframes laserMove {
+    0% { top: 0%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+#reader video { object-fit: cover !important; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const html5QrCode = new Html5Qrcode("reader");
+    const resultOverlay = document.getElementById('result-overlay');
+    const qrConfig = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+    function onScanSuccess(decodedText, decodedResult) {
+        html5QrCode.stop().then(() => {
+            // Extract ID from URL like /books/10/
+            const match = decodedText.match(/\/books\/(\d+)\//);
+            if (match && match[1]) {
+                const bookId = match[1];
+                fetch(`/api/books/${bookId}/`)
+                    .then(res => res.json())
+                    .then(data => {
+                        document.getElementById('book-title').textContent = data.title;
+                        document.getElementById('book-author').textContent = data.author;
+                        document.getElementById('book-category').textContent = data.category;
+                        document.getElementById('request-btn').href = data.request_url;
+                        document.getElementById('detail-btn').href = data.url;
+                        
+                        if (!data.available) {
+                            document.getElementById('request-btn').style.display = 'none';
+                        }
+                        
+                        resultOverlay.style.display = 'flex';
+                    });
+            } else {
+                alert("Invalid Book QR code.");
+                location.reload();
+            }
+        });
+    }
+
+    html5QrCode.start({ facingMode: "environment" }, qrConfig, onScanSuccess)
+        .catch(err => console.error(err));
+
+    document.getElementById('switch-camera').addEventListener('click', function() {
+        html5QrCode.stop().then(() => {
+            const currentMode = html5QrCode._facingMode === "environment" ? "user" : "environment";
+            html5QrCode.start({ facingMode: currentMode }, qrConfig, onScanSuccess);
+        });
+    });
+});
+</script>
 {% endblock %}

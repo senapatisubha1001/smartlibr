@@ -1,75 +1,48 @@
 {% extends 'library/base.html' %}
-{% block title %}{{ login_title|default:'Login - SmartLib' }}{% endblock %}
+{% block title %}{{ login_title|default:"Welcome Back - SmartLib" }}{% endblock %}
 {% block content %}
-<div class="grid place-items-center min-h-[70vh] animate-fade-in">
-    <div class="w-full max-w-md bg-surface-container border border-outline-variant rounded-3xl p-10 shadow-2xl relative overflow-hidden group">
-        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-        <div class="relative z-10">
-            <div class="mb-8 text-center">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary/10 mb-4">
-                    <span class="material-symbols-outlined text-4xl text-secondary">lock_open</span>
-                </div>
-                <p class="font-label text-[10px] uppercase tracking-[0.3em] text-secondary mb-3">{{ login_eyebrow|default:'User Login' }}</p>
-                <h1 class="text-4xl font-headline font-black text-on-background accent-text-pink">{{ login_heading|default:'Welcome Back' }}</h1>
-                <p class="text-on-surface-variant mt-3">{{ login_description|default:'Sign in to manage your library requests and profile.' }}</p>
+<div class="split-auth anim-slide-up" style="margin:-48px -24px; min-height:100vh;">
+    <!-- Left: Branding/Visual -->
+    <div class="split-left">
+        <div style="max-width:480px; position:relative; z-index:10;">
+            <div style="display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; background:rgba(255,255,255,0.3); backdrop-filter:blur(10px); border-radius:20px; border:1px solid rgba(255,255,255,0.5); margin-bottom:32px;">
+                <span class="material-symbols-outlined" style="font-size:32px; color:#fff;">{{ login_icon|default:"menu_book" }}</span>
             </div>
+            <h1 style="font-size:clamp(3rem, 5vw, 4.5rem); color:#fff; margin:0 0 24px; line-height:1.1; text-shadow:0 4px 24px rgba(0,0,0,0.1);">{{ login_heading|default:"Welcome back to the future of reading." }}</h1>
+            <p style="font-size:20px; color:rgba(255,255,255,0.9); margin:0;">{{ login_subtext|default:"Access your digital library, manage your loans, and discover your next great read." }}</p>
+        </div>
+    </div>
+    
+    <!-- Right: Form -->
+    <div class="split-right">
+        <div style="width:100%; max-width:400px; animation:slideUpFade 0.8s ease forwards;">
+            <h2 style="font-size:32px; margin:0 0 8px;">{{ login_eyebrow|default:"Log In" }}</h2>
+            <p style="color:var(--text-muted); margin:0 0 40px;">Please enter your details to continue.</p>
             
-            {% if form.errors %}
-            <div class="mb-6 p-4 rounded-2xl bg-error/10 border border-error/30">
-                <div class="flex items-start gap-3">
-                    <span class="material-symbols-outlined text-error">error</span>
-                    <div>
-                        <p class="text-sm font-semibold text-error">Authentication Failed</p>
-                        <p class="text-xs text-on-surface-variant mt-1">Please check your credentials and try again.</p>
-                        {% if form.non_field_errors %}
-                        <p class="mt-2 text-xs text-error">{{ form.non_field_errors|join:", " }}</p>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            <form method="post" class="space-y-6">
+            <form method="post" style="display:flex; flex-direction:column; gap:24px;">
                 {% csrf_token %}
-                {% if request.GET.next %}
-                <input type="hidden" name="next" value="{{ request.GET.next }}">
-                {% endif %}
-                
-                <div class="space-y-4">
-                    {% for field in form %}
-                    <div class="relative">
-                        <label class="block text-xs font-label uppercase tracking-widest text-on-surface-variant mb-2">{{ field.label }}</label>
-                        <div class="relative">
-                            {{ field }}
-                            {% if field.field.widget.input_type == 'password' %}
-                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">visibility_off</span>
-                            {% else %}
-                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">person</span>
-                            {% endif %}
-                        </div>
-                        {% if field.errors %}
-                        <p class="mt-2 text-xs text-error flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">warning</span>
-                            {{ field.errors|join:", " }}
-                        </p>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; color:var(--text-main); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">Username</label>
+                    <input type="text" name="username" class="input-ultra" placeholder="Enter your username" required autofocus />
                 </div>
-                
-                <button type="submit" class="w-full py-4 bg-secondary/10 border border-secondary/40 text-secondary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-secondary hover:text-background transition-all flex items-center justify-center gap-2 group">
-                    <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">login</span>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; color:var(--text-main); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">Password</label>
+                    <input type="password" name="password" class="input-ultra" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn-ultra btn-primary" style="padding:16px; margin-top:8px; font-size:16px;">
                     Sign In
                 </button>
+                <input type="hidden" name="next" value="{{ next }}" />
             </form>
             
-            {% if show_signup_prompt|default:True %}
-            <div class="mt-8 pt-6 border-t border-outline-variant text-center">
-                <p class="text-sm text-on-surface-variant">
-                    Don't have an account? 
-                    <a href="{% url 'signup' %}" class="text-secondary hover:underline font-semibold">Register here</a>
-                </p>
-            </div>
+            {% if not is_admin_login %}
+            <p style="text-align:center; margin-top:40px; color:var(--text-muted); font-size:15px;">
+                Don't have an account? <a href="{% url 'signup' %}" style="color:var(--primary); font-weight:600; text-decoration:none;">Create one</a>
+            </p>
+            {% else %}
+            <p style="text-align:center; margin-top:40px; color:var(--text-muted); font-size:15px;">
+                Student? <a href="{% url 'login' %}" style="color:var(--primary); font-weight:600; text-decoration:none;">Go to Student Login</a>
+            </p>
             {% endif %}
         </div>
     </div>

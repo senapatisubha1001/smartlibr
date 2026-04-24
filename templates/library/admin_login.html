@@ -1,0 +1,32 @@
+{% extends 'library/login.html' %}
+{% block title %}{{ login_title|default:"Staff Portal - SmartLib" }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Admin-specific color override for the left panel mesh */
+    .split-left {
+        background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%) !important;
+        position: relative;
+        overflow: hidden;
+    }
+    .split-left::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 30% 30%, rgba(79, 70, 229, 0.4) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 70%, rgba(139, 92, 246, 0.3) 0%, transparent 50%);
+        animation: meshRotate 20s linear infinite;
+    }
+    @keyframes meshRotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+{% with login_icon="admin_panel_settings" login_heading="Management Console." login_subtext="Secure access for library administrators and staff members." login_eyebrow="Staff Login" is_admin_login=True %}
+    {{ block.super }}
+{% endwith %}
+{% endblock %}

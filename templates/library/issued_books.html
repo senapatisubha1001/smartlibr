@@ -1,103 +1,51 @@
 {% extends 'library/base.html' %}
-{% block title %}My Loans - SmartLib{% endblock %}
+{% block title %}My Loans{% endblock %}
 {% block content %}
-<div class="space-y-6 animate-fade-in">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="material-symbols-outlined text-secondary">menu_book</span>
-                <p class="font-label text-[10px] uppercase tracking-[0.3em] text-secondary">Issued Books</p>
-            </div>
-            <h1 class="text-4xl font-headline font-black text-on-background">My Loans</h1>
-        </div>
-        <span class="inline-flex items-center gap-2 rounded-full border border-secondary/30 px-4 py-2 text-sm text-secondary uppercase tracking-[0.15em]">
-            <span class="material-symbols-outlined text-sm">active</span>
-            Active: {{ issued|length }}
-        </span>
-    </div>
+<div class="anim-slide-up" style="display:flex; flex-direction:column; gap:48px;">
     
-    <div class="grid gap-6">
-        {% for item in issued %}
-        <article class="bg-surface-container border border-outline-variant rounded-3xl p-6 shadow-xl hover:border-secondary/40 transition-all duration-300 group">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-                <div class="flex-1">
-                    <div class="flex items-start gap-3 mb-2">
-                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center flex-shrink-0">
-                            <span class="material-symbols-outlined text-primary">menu_book</span>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-headline font-black text-on-background group-hover:text-primary transition-colors">{{ item.book.title }}</h2>
-                            <p class="text-on-surface-variant flex items-center gap-1 mt-1">
-                                <span class="material-symbols-outlined text-sm">person</span>
-                                {{ item.book.author }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <div class="text-right">
-                    <p class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Requested</p>
-                    <p class="font-semibold text-sm">{{ item.request_time|date:'M d, Y' }}</p>
-                    <p class="text-xs text-on-surface-variant">{{ item.request_time|date:'H:i' }}</p>
-                </div>
-            </div>
-            
-            <div class="mt-6 grid gap-4 sm:grid-cols-4">
-                <div class="rounded-2xl bg-background/40 p-4 border border-outline-variant">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">event</span>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Issued On</p>
-                    </div>
-                    <p class="font-semibold text-on-background text-sm">{{ item.issued_time|date:'M d, Y' }}</p>
-                </div>
-                <div class="rounded-2xl bg-background/40 p-4 border border-outline-variant">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">status</span>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Status</p>
-                    </div>
-                    <p class="font-semibold text-secondary text-sm flex items-center gap-1">
-                        <span class="material-symbols-outlined text-xs">check_circle</span>
-                        Approved
-                    </p>
-                </div>
-                <div class="rounded-2xl bg-background/40 p-4 border border-outline-variant">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">confirmation_number</span>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Request ID</p>
-                    </div>
-                    <p class="font-mono text-sm text-on-background">#{{ item.pk }}</p>
-                </div>
-                <div class="rounded-2xl bg-background/40 p-4 border border-outline-variant">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="material-symbols-outlined text-secondary text-sm">person</span>
-                        <p class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Student</p>
-                    </div>
-                    <p class="font-semibold text-on-background text-sm">{{ item.student.get_full_name|default:item.student.username }}</p>
-                </div>
-            </div>
-            
-            {% if item.book.qr_code_image %}
-            <div class="mt-4 pt-4 border-t border-outline-variant flex items-center gap-4">
-                <div class="w-16 h-16 rounded-xl bg-white p-1 flex-shrink-0">
-                    <img src="{{ item.book.qr_code_image.url }}" alt="Book QR" class="w-full h-full object-contain" />
-                </div>
-                <div>
-                    <p class="text-sm font-semibold text-on-background">Book QR Code Available</p>
-                    <p class="text-xs text-on-surface-variant">Scan to access book details</p>
-                </div>
+    <section class="glass-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:32px;">
+        <div>
+            <h1 style="font-size:32px; margin:0 0 8px;">My Loans</h1>
+            <p style="color:var(--text-muted); margin:0; font-size:16px;">Books you are currently borrowing.</p>
+        </div>
+        <a href="{% url 'student_dashboard' %}" class="btn-ultra btn-secondary">Dashboard</a>
+    </section>
+
+    {% if issued_books %}
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:32px;">
+        {% for loan in issued_books %}
+        <div class="glass-card" style="padding:32px; display:flex; gap:24px;">
+            {% if loan.book.qr_code_image %}
+            <div style="background:#fff; padding:8px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.05); align-self:flex-start;">
+                <img src="{{ loan.book.qr_code_image.url }}" alt="QR" style="width:100px; height:100px; display:block;" />
             </div>
             {% endif %}
-        </article>
-        {% empty %}
-        <div class="bg-surface-container-low border border-outline-variant rounded-3xl p-12 text-center">
-            <span class="material-symbols-outlined text-6xl text-on-surface-variant mb-4">library_add</span>
-            <p class="text-xl font-headline font-bold text-on-background mb-2">No Active Loans</p>
-            <p class="text-on-surface-variant mb-6">You have no active issued books. Browse the catalog to request books.</p>
-            <a href="{% url 'home' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-primary/10 border border-primary/40 text-primary rounded-3xl hover:bg-primary hover:text-background transition-all">
-                <span class="material-symbols-outlined">search</span>
-                Browse Catalog
-            </a>
+            <div style="flex:1;">
+                <h3 style="font-size:20px; margin:0 0 4px;"><a href="{% url 'book_detail' loan.book.pk %}" style="color:var(--text-main); text-decoration:none;">{{ loan.book.title }}</a></h3>
+                <p style="font-size:15px; color:var(--text-muted); margin:0 0 16px;">{{ loan.book.author }}</p>
+                
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="font-size:13px; color:var(--text-muted);">Issued</span>
+                        <span style="font-size:13px; font-weight:500;">{{ loan.issued_time|date:"M d, Y" }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="font-size:13px; color:var(--text-muted);">Due Date</span>
+                        <span style="font-size:13px; font-weight:600; {% if loan.is_overdue %}color:#DC2626;{% endif %}">{{ loan.due_date|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
         </div>
         {% endfor %}
     </div>
+    {% else %}
+    <div class="glass-card" style="text-align:center; padding:80px 24px;">
+        <span class="material-symbols-outlined" style="font-size:64px; color:var(--text-muted); margin-bottom:16px;">auto_stories</span>
+        <h2 style="font-size:24px; margin:0 0 8px;">No Books Issued</h2>
+        <p style="color:var(--text-muted); font-size:16px; margin:0 0 24px;">You don't have any active loans.</p>
+        <a href="{% url 'home' %}" class="btn-ultra btn-primary">Browse Library</a>
+    </div>
+    {% endif %}
+
 </div>
 {% endblock %}
