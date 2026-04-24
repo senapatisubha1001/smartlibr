@@ -1,0 +1,79 @@
+{% extends 'library/base.html' %}
+{% block title %}Request Book - {{ book.title }}{% endblock %}
+{% block content %}
+<div class="grid place-items-center min-h-[70vh] animate-fade-in">
+    <div class="w-full max-w-2xl bg-surface-container-high border border-outline-variant rounded-3xl p-10 shadow-2xl relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        <div class="relative z-10">
+            <div class="mb-8">
+                <span class="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 text-secondary text-[10px] uppercase tracking-[0.3em] rounded-full font-label">
+                    <span class="material-symbols-outlined text-sm">pending_actions</span>
+                    Book Request
+                </span>
+                <h1 class="text-5xl font-headline font-black text-on-background mt-6">Request Confirmation</h1>
+                <p class="text-on-surface-variant mt-3">Please confirm your request for this book.</p>
+            </div>
+            
+            <div class="grid gap-6 sm:grid-cols-2 mb-8">
+                <div class="rounded-3xl bg-background/40 border border-outline-variant p-6 hover:border-primary/40 transition-all group">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary">menu_book</span>
+                        </div>
+                        <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Book</p>
+                    </div>
+                    <h2 class="text-xl font-headline font-bold text-on-background mb-1 group-hover:text-primary transition-colors">{{ book.title }}</h2>
+                    <p class="text-sm text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-xs">person</span>
+                        {{ book.author }}
+                    </p>
+                </div>
+                <div class="rounded-3xl bg-background/40 border border-outline-variant p-6 hover:border-secondary/40 transition-all">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-secondary/20 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-secondary">check_circle</span>
+                        </div>
+                        <p class="text-[10px] uppercase tracking-[0.3em] text-on-surface-variant">Status</p>
+                    </div>
+                    <span class="inline-flex px-3 py-2 rounded-full bg-secondary/10 text-secondary text-xs uppercase tracking-[0.2em] font-semibold">
+                        Confirm Request
+                    </span>
+                    {% if book.available %}
+                    <p class="text-xs text-on-surface-variant mt-2 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-xs text-secondary">check</span>
+                        Book is available
+                    </p>
+                    {% else %}
+                    <p class="text-xs text-error mt-2 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-xs">warning</span>
+                        Book may not be available
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <form method="post" class="grid gap-4 sm:grid-cols-2">
+                {% csrf_token %}
+                <button type="submit" class="py-4 px-6 bg-secondary/10 border border-secondary/40 text-secondary font-semibold uppercase tracking-[0.15em] rounded-3xl hover:bg-secondary hover:text-background transition-all flex items-center justify-center gap-2 group">
+                    <span class="material-symbols-outlined group-hover:scale-110 transition-transform">send</span>
+                    Send Request
+                </button>
+                <a class="py-4 px-6 bg-background/40 border border-outline-variant text-on-background font-semibold uppercase tracking-[0.15em] rounded-3xl text-center flex items-center justify-center gap-2 hover:border-secondary/40 transition-all" href="{% url 'book_detail' book.pk %}">
+                    <span class="material-symbols-outlined">close</span>
+                    Cancel
+                </a>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-outline-variant">
+                <div class="flex items-start gap-3 p-4 rounded-2xl bg-background/30 border border-outline-variant">
+                    <span class="material-symbols-outlined text-secondary text-xl flex-shrink-0">info</span>
+                    <div>
+                        <p class="text-sm font-semibold text-on-background mb-1">What happens next?</p>
+                        <p class="text-xs text-on-surface-variant">Your request will be reviewed by an administrator. You'll be notified once it's approved or if any additional information is needed.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
